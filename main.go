@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/json"
 	"fmt"
 	"net"
 
@@ -81,20 +80,20 @@ type NegotiateProtocolRequest struct {
 
 func DefaultNegotiateProtocolRequest() NegotiateProtocolRequest {
 	dialects := []Dialect{}
-	names := []string{"LANMAN1.0", "LM1.2X002", "NT LANMAN 1.0", "NT LM 0.12"}
+	names := []string{"LANMAN1.0\x00", "LM1.2X002\x00", "NT LANMAN 1.0\x00", "NT LM 0.12\x00"}
 
 	for _, name := range names {
 		dialect := NewDialect(0x2, []byte(name))
 		dialects = append(dialects, dialect)
 	}
 
-	dialectBytes, err := json.Marshal(dialects)
-	CheckError(err)
+	encoder := e.NewEncoder()
+	byteCount := encoder.Size(dialects)
+	fmt.Printf("ByteCount: %d\n", byteCount)
 
-	byteCount := uint16(len(dialectBytes))
 	return NegotiateProtocolRequest{
 		WordCount: 0x00,
-		ByteCount: byteCount,
+		ByteCount: uint16(byteCount),
 		Dialects:  dialects,
 	}
 }
@@ -129,6 +128,7 @@ func main() {
 
 	fmt.Printf("Sending packet...\n")
 	_, err = conn.Write(encoder.Encoded())
+	defer conn.Close()
 	CheckError(err)
 
 	fmt.Printf("Encoded: %+v\n", encoder.Encoded())
@@ -142,8 +142,9 @@ func main() {
 
 	fmt.Printf("Packet sent!\n")
 	fmt.Printf("Closing the connection\n")
-	conn.Close()
 	fmt.Printf("Connction closed!\n")
+	for {
+	}
 }
 
 func CheckError(err error) {
