@@ -50,7 +50,7 @@ func DefaultSMBHeader() SMBHeader {
 		Reserved:      0x00,
 		ErrorCode:     0x0000,
 		Flags:         0x18,
-		Flags2:        0x2801,
+		Flags2:        0x0128,
 		ProcessIDHigh: 0x00,
 		Signature:     0x00000000000000,
 		Reserved2:     0x00,
